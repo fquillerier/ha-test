@@ -1,16 +1,30 @@
-# Test Home Assistant sur Render (offre gratuite)
-default_config:
+# Test Home Assistant sur Render (offre gratuite, 512 Mo)
+# Configuration minimale : pas de default_config (go2rtc, découverte réseau,
+# Bluetooth, etc. consomment trop de RAM et sont inutiles dans le cloud).
+homeassistant:
+  time_zone: Europe/Paris
+  country: FR
+  unit_system: metric
+
+frontend:
+config:
+mobile_app:
+history:
+logbook:
 
 http:
   server_port: 8123
   use_x_forwarded_for: true
   trusted_proxies:
+    - ::1
+    - 127.0.0.1
     - 10.0.0.0/8
     - 172.16.0.0/12
     - 192.168.0.0/16
-    - 127.0.0.1
 
-# Limite l'historique pour économiser la RAM
 recorder:
   purge_keep_days: 1
   commit_interval: 30
+
+logger:
+  default: warning
