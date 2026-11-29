@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/with-contenv sh
 URL="${RENDER_EXTERNAL_URL:-https://ha-test-dp2m.onrender.com}"
 n=0
 while true; do

@@ -9,6 +9,13 @@ KEEP=20
 
 log() { echo "[ha-backup] $*"; }
 
+# s6-overlay ne transmet pas toujours les variables du conteneur : on les relit.
+ENVDIR=/run/s6/container_environment
+for v in DATABASE_URL RENDER_EXTERNAL_URL; do
+  eval "cur=\${$v:-}"
+  if [ -z "$cur" ] && [ -r "$ENVDIR/$v" ]; then export "$v=$(cat "$ENVDIR/$v")"; fi
+done
+
 [ -n "${DATABASE_URL:-}" ] || { log "DATABASE_URL absente, rien à faire"; exit 0; }
 
 psql_q() { PGOPTIONS="-c client_min_messages=warning" psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -qAt "$@"; }
