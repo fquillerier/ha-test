@@ -8,6 +8,7 @@ homeassistant:
 
 frontend:
 config:
+backup:
 mobile_app:
 history:
 logbook:

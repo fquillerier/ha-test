@@ -1,0 +1,19 @@
+name: Garder Home Assistant éveillé
+
+# Render endort le service gratuit après 15 min sans visite.
+# Cette tâche l'appelle toutes les 5 minutes (GitHub peut retarder l'exécution).
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Appeler Home Assistant
+        run: |
+          curl -fsS --retry 3 --retry-delay 20 --max-time 120 \
+            -o /dev/null -w "HTTP %{http_code} en %{time_total}s\n" \
+            https://ha-test-dp2m.onrender.com/manifest.json
