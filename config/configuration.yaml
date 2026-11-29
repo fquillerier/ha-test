@@ -13,10 +13,21 @@ mobile_app:
 history:
 logbook:
 
-
 recorder:
   purge_keep_days: 1
   commit_interval: 30
 
 logger:
   default: warning
+
+# Bouton de sauvegarde : lancer le script « Sauvegarder la configuration »
+# (Paramètres › Automatisations › Scripts, ou l'ajouter à un tableau de bord)
+shell_command:
+  sauvegarder_config: /usr/local/bin/ha-backup.sh save bouton
+
+script:
+  sauvegarder_configuration:
+    alias: Sauvegarder la configuration
+    icon: mdi:cloud-upload
+    sequence:
+      - action: shell_command.sauvegarder_config

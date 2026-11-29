@@ -1,0 +1,2 @@
+#!/bin/sh
+timeout 20 /usr/local/bin/ha-backup.sh save arret || true
