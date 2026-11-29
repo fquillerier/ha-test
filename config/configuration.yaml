@@ -13,15 +13,6 @@ mobile_app:
 history:
 logbook:
 
-http:
-  server_port: 8123
-  use_x_forwarded_for: true
-  trusted_proxies:
-    - ::1
-    - 127.0.0.1
-    - 10.0.0.0/8
-    - 172.16.0.0/12
-    - 192.168.0.0/16
 
 recorder:
   purge_keep_days: 1
