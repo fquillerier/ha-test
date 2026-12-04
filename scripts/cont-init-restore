@@ -1,2 +1,18 @@
 #!/usr/bin/with-contenv sh
 /usr/local/bin/ha-backup.sh restore || true
+
+# Réinitialisation du mot de passe Home Assistant (variable HA_RESET_PASSWORD,
+# et HA_RESET_USER s'il y a plusieurs comptes). À retirer une fois connecté.
+if [ -n "${HA_RESET_PASSWORD:-}" ] && [ -s /config/.storage/auth_provider.homeassistant ]; then
+  users=$(hass --script auth --config /config list 2>/dev/null | grep -v '^Total users' | sed '/^[[:space:]]*$/d')
+  echo "[ha-reset] comptes : $(echo $users)"
+  u="${HA_RESET_USER:-}"
+  if [ -z "$u" ] && [ "$(echo "$users" | grep -c .)" = "1" ]; then u="$users"; fi
+  if [ -n "$u" ]; then
+    hass --script auth --config /config change_password "$u" "$HA_RESET_PASSWORD" >/dev/null 2>&1 \
+      && echo "[ha-reset] mot de passe réinitialisé pour le compte « $u »" \
+      || echo "[ha-reset] échec de la réinitialisation pour « $u »"
+  else
+    echo "[ha-reset] plusieurs comptes : indiquer le compte dans HA_RESET_USER"
+  fi
+fi
