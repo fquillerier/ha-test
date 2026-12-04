@@ -37,7 +37,7 @@ case "${1:-}" in
     # fourni par l'image, ni des sauvegardes internes.
     tar czf "$TMP" -C "$CONFIG" \
       --exclude='./home-assistant_v2.db*' --exclude='./configuration.yaml' \
-      --exclude='./backups' --exclude='./deps' --exclude='./custom_components' --exclude='./tts' \
+      --exclude='./backups' --exclude='./deps' --exclude='./custom_components' --exclude='./www' --exclude='./tts' \
       --exclude='*.log*' --exclude='./.storage/http' . 2>/dev/null
     printf '%s\t%s\n' "${2:-manuelle}" "$(base64 -w0 "$TMP")" \
       | psql_q -c "\copy $TABLE(reason, data) FROM STDIN" \

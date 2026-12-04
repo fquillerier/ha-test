@@ -10,6 +10,11 @@ if [ -d /opt/custom_components ]; then
   done
 fi
 
+# Fichiers web fournis par l'image (panneau « Chauffage »)
+if [ -d /opt/www ]; then
+  mkdir -p /config/www && cp -r /opt/www/. /config/www/ && echo "[custom] www installé"
+fi
+
 # Réinitialisation du mot de passe Home Assistant (variable HA_RESET_PASSWORD,
 # et HA_RESET_USER s'il y a plusieurs comptes). À retirer une fois connecté.
 if [ -n "${HA_RESET_PASSWORD:-}" ] && [ -s /config/.storage/auth_provider.homeassistant ]; then

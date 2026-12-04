@@ -24,6 +24,8 @@ COPY config/configuration.yaml /config/configuration.yaml
 # Intégrations personnalisées (fork Overkiz pour la PAC Hitachi). Copiées dans
 # /config au démarrage, après la restauration, pour que l'image ait le dernier mot.
 COPY custom_components /opt/custom_components
+# Fichiers servis sous /local (panneau « Chauffage »)
+COPY www /opt/www
 
 # Render envoie le trafic sur ce port (variable PORT=10000)
 EXPOSE 10000
