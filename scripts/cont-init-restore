@@ -1,6 +1,15 @@
 #!/usr/bin/with-contenv sh
 /usr/local/bin/ha-backup.sh restore || true
 
+# Intégrations personnalisées fournies par l'image (toujours la version du dépôt)
+if [ -d /opt/custom_components ]; then
+  mkdir -p /config/custom_components
+  for d in /opt/custom_components/*/; do
+    n=$(basename "$d"); rm -rf "/config/custom_components/$n"; cp -r "$d" "/config/custom_components/$n"
+    echo "[custom] $n installé"
+  done
+fi
+
 # Réinitialisation du mot de passe Home Assistant (variable HA_RESET_PASSWORD,
 # et HA_RESET_USER s'il y a plusieurs comptes). À retirer une fois connecté.
 if [ -n "${HA_RESET_PASSWORD:-}" ] && [ -s /config/.storage/auth_provider.homeassistant ]; then

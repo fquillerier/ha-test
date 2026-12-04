@@ -19,7 +19,10 @@ from homeassistant.const import (
     LIGHT_LUX,
     SIGNAL_STRENGTH_DECIBELS,
     EntityCategory,
+    PERCENTAGE,
+    UnitOfElectricCurrent,
     UnitOfEnergy,
+    UnitOfFrequency,
     UnitOfPower,
     UnitOfRatio,
     UnitOfSpeed,
@@ -541,6 +544,121 @@ SENSOR_DESCRIPTIONS: list[OverkizSensorDescription] = [
         state_class=SensorStateClass.MEASUREMENT,
     ),
 ]
+
+# --- Fork local : PAC Hitachi Yutaki (Hi Kumo, modbus) -----------------------
+def _temp(key: str, name: str, *, diag: bool = False, enabled: bool = True) -> OverkizSensorDescription:
+    return OverkizSensorDescription(
+        key=key,
+        name=name,
+        native_value=lambda value: cast(float, value),
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC if diag else None,
+        entity_registry_enabled_default=enabled,
+    )
+
+
+HITACHI_YUTAKI_SENSOR_DESCRIPTIONS: list[OverkizSensorDescription] = [
+    _temp("modbus:RoomAmbientTemperatureStatusZone2State", "Room ambient temperature"),
+    _temp("modbus:WaterInletUnitTemperatureState", "Température eau entrée"),
+    _temp("modbus:WaterOutletUnitTemperatureState", "Température eau sortie"),
+    _temp("modbus:WaterOutletHpTemperatureState", "Température eau sortie PAC"),
+    _temp("modbus:WaterTemperatureSettingState", "Consigne eau calculée"),
+    _temp("modbus:GasTemperatureState", "Température gaz", diag=True, enabled=False),
+    _temp("modbus:LiquidTemperatureTHMIState", "Température liquide", diag=True, enabled=False),
+    _temp("modbus:DischargeGasTemperatureState", "Température refoulement", diag=True, enabled=False),
+    _temp("modbus:EvaporationTemperatureState", "Température évaporation", diag=True, enabled=False),
+    _temp("modbus:OutdoorUnitAmbientState", "Température unité extérieure", diag=True),
+    OverkizSensorDescription(
+        key="modbus:CompressorFrequencyState",
+        name="Fréquence compresseur",
+        icon="mdi:sine-wave",
+        native_value=lambda value: cast(float, value),
+        device_class=SensorDeviceClass.FREQUENCY,
+        native_unit_of_measurement=UnitOfFrequency.HERTZ,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    OverkizSensorDescription(
+        key="modbus:InverterOperationFrequencyState",
+        name="Fréquence onduleur",
+        icon="mdi:sine-wave",
+        native_value=lambda value: cast(float, value),
+        device_class=SensorDeviceClass.FREQUENCY,
+        native_unit_of_measurement=UnitOfFrequency.HERTZ,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    OverkizSensorDescription(
+        key="modbus:CompressorRunningCurrentState",
+        name="Courant compresseur",
+        native_value=lambda value: cast(float, value),
+        device_class=SensorDeviceClass.CURRENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    OverkizSensorDescription(
+        key="modbus:OperationState",
+        name="État de fonctionnement",
+        icon="mdi:heat-pump",
+        device_class=SensorDeviceClass.ENUM,
+        options=[
+            "alarm",
+            "cool demand-off",
+            "cool thermo-off",
+            "cool thermo-on",
+            "dhw-off",
+            "heat demand-off",
+            "heat thermo-off",
+            "heat thermo-on",
+            "off",
+            "swp-off",
+        ],
+    ),
+    OverkizSensorDescription(
+        key="modbus:WaterPumpSpeedState",
+        name="Vitesse pompe",
+        icon="mdi:pump",
+        native_value=lambda value: cast(float, value),
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    OverkizSensorDescription(
+        key="modbus:WaterFlowLevelState",
+        name="Débit d'eau",
+        icon="mdi:waves-arrow-right",
+        native_value=lambda value: cast(float, value),
+        native_unit_of_measurement=UnitOfVolumeFlowRate.CUBIC_METERS_PER_HOUR,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    OverkizSensorDescription(
+        key="modbus:MixingValvePositionState",
+        name="Position vanne mélangeuse",
+        icon="mdi:valve",
+        native_value=lambda value: cast(float, value),
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    OverkizSensorDescription(
+        key="modbus:AlarmNumberState",
+        name="Code alarme",
+        icon="mdi:alert-circle-outline",
+        native_value=lambda value: cast(int, value),
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    OverkizSensorDescription(
+        key="modbus:CauseOfStoppageState",
+        name="Cause d'arrêt",
+        icon="mdi:information-outline",
+        native_value=lambda value: cast(int, value),
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+]
+SENSOR_DESCRIPTIONS += HITACHI_YUTAKI_SENSOR_DESCRIPTIONS
 
 SUPPORTED_STATES = {description.key: description for description in SENSOR_DESCRIPTIONS}
 

@@ -127,6 +127,53 @@ SUPPORTED_DEVICES = {
 PARALLEL_UPDATES = 0
 
 
+# --- Fork local : PAC Hitachi Yutaki (Hi Kumo, modbus) -----------------------
+# Interrupteurs créés à partir d'un état (et non du type d'appareil).
+def _run_stop(key: str, name: str, command: str, icon: str) -> OverkizSwitchDescription:
+    return OverkizSwitchDescription(
+        key=key,
+        name=name,
+        icon=icon,
+        turn_on=command,
+        turn_on_args="run",
+        turn_off=command,
+        turn_off_args="stop",
+        is_on=lambda select_state: select_state(key) == "run",
+        entity_category=EntityCategory.CONFIG,
+    )
+
+
+STATE_SWITCH_DESCRIPTIONS: dict[str, OverkizSwitchDescription] = {
+    d.key: d
+    for d in [
+        _run_stop("modbus:ControlUnitState", "PAC en marche", "setControlUnit", "mdi:power"),
+        _run_stop("modbus:ControlCircuit1State", "Circuit en marche", "setControlCircuit1", "mdi:radiator"),
+        _run_stop("modbus:ControlCircuit2State", "Circuit en marche", "setControlCircuit2", "mdi:radiator"),
+        _run_stop("modbus:ControlDHWState", "ECS en marche", "setControlDHW", "mdi:water-boiler"),
+        _run_stop(
+            "modbus:ControlAntiLegionellaState",
+            "Anti-légionellose",
+            "setControlAntiLegionella",
+            "mdi:bacteria-outline",
+        ),
+        *(
+            OverkizSwitchDescription(
+                key=key,
+                name="Mode vacances",
+                icon="mdi:palm-tree",
+                turn_on="setHolidayMode",
+                turn_on_args="on",
+                turn_off="setHolidayMode",
+                turn_off_args="off",
+                is_on=lambda select_state, key=key: select_state(key) == "on",
+                entity_category=EntityCategory.CONFIG,
+            )
+            for key in ("modbus:HolidayModeZone1State", "modbus:HolidayModeZone2State")
+        ),
+    ]
+}
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: OverkizDataConfigEntry,
@@ -146,6 +193,14 @@ async def async_setup_entry(
             description := SUPPORTED_DEVICES.get(device.widget)
             or SUPPORTED_DEVICES.get(device.ui_class)
         )
+    )
+
+    async_add_entities(
+        OverkizSwitch(device.device_url, data.coordinator, description)
+        for device in data.coordinator.data.values()
+        for state in device.definition.states
+        if (description := STATE_SWITCH_DESCRIPTIONS.get(state))
+        and device.supports_command(description.turn_on)
     )
 
 

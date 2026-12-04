@@ -172,6 +172,23 @@ BINARY_SENSOR_DESCRIPTIONS: list[OverkizBinarySensorDescription] = [
     ),
 ]
 
+# --- Fork local : PAC Hitachi Yutaki (Hi Kumo, modbus) -----------------------
+BINARY_SENSOR_DESCRIPTIONS += [
+    OverkizBinarySensorDescription(
+        key="modbus:DefrostingState",
+        name="Dégivrage",
+        icon="mdi:snowflake-melt",
+        value_fn=lambda state: str(state) not in ("0", "0.0", "False", "None", ""),
+    ),
+    OverkizBinarySensorDescription(
+        key="modbus:OperationState",
+        name="Compresseur sollicité",
+        icon="mdi:heat-pump",
+        device_class=BinarySensorDeviceClass.RUNNING,
+        value_fn=lambda state: str(state).endswith("thermo-on"),
+    ),
+]
+
 SUPPORTED_STATES = {
     description.key: description for description in BINARY_SENSOR_DESCRIPTIONS
 }

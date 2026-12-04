@@ -221,6 +221,70 @@ NUMBER_DESCRIPTIONS: list[OverkizNumberDescription] = [
     ),
 ]
 
+# --- Fork local : PAC Hitachi Yutaki (Hi Kumo, modbus) -----------------------
+NUMBER_DESCRIPTIONS += [
+    OverkizNumberDescription(
+        key="modbus:EcoModeOffsetState",
+        name="Abaissement mode éco",
+        icon="mdi:leaf",
+        command="setEcoModeOffset",
+        native_min_value=1,
+        native_max_value=10,
+        native_step=1,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        mode=NumberMode.BOX,
+        set_native_value=lambda value, execute_command: execute_command(
+            "setEcoModeOffset", int(value)
+        ),
+        entity_category=EntityCategory.CONFIG,
+    ),
+    OverkizNumberDescription(
+        key="modbus:WaterHeatingSettingTemperatureControlZone1State",
+        name="Consigne eau chauffage",
+        icon="mdi:thermometer-water",
+        command="setWaterHeatingSettingTemperatureControlZone1",
+        native_min_value=20,
+        native_max_value=55,
+        native_step=1,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        mode=NumberMode.BOX,
+        set_native_value=lambda value, execute_command: execute_command(
+            "setWaterHeatingSettingTemperatureControlZone1", int(value)
+        ),
+        entity_category=EntityCategory.CONFIG,
+    ),
+    OverkizNumberDescription(
+        key="modbus:WaterHeatingSettingTemperatureControlZone2State",
+        name="Consigne eau chauffage",
+        icon="mdi:thermometer-water",
+        command="setWaterHeatingSettingTemperatureControlZone2",
+        native_min_value=20,
+        native_max_value=55,
+        native_step=1,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        mode=NumberMode.BOX,
+        set_native_value=lambda value, execute_command: execute_command(
+            "setWaterHeatingSettingTemperatureControlZone2", int(value)
+        ),
+        entity_category=EntityCategory.CONFIG,
+    ),
+    OverkizNumberDescription(
+        key="modbus:ControlAntiLegionellaSettingTemperatureState",
+        name="Consigne anti-légionellose",
+        icon="mdi:bacteria-outline",
+        command="setControlAntiLegionellaSettingTemperature",
+        native_min_value=60,
+        native_max_value=80,
+        native_step=1,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        mode=NumberMode.BOX,
+        set_native_value=lambda value, execute_command: execute_command(
+            "setControlAntiLegionellaSettingTemperature", int(value)
+        ),
+        entity_category=EntityCategory.CONFIG,
+    ),
+]
+
 SUPPORTED_STATES = {description.key: description for description in NUMBER_DESCRIPTIONS}
 
 

@@ -7,6 +7,12 @@ Essai de Home Assistant (conteneur officiel) sur l'offre gratuite Render.
 - `scripts/ha-backup.sh` : sauvegarde de la configuration dans la base
   Postgres Render (variable `DATABASE_URL`), toutes les 15 min, à l'arrêt et via
   le script « Sauvegarder la configuration » ; restauration automatique au démarrage.
+- `custom_components/overkiz` : fork de l'intégration Overkiz (HA 2026.12.0)
+  qui ajoute pour la PAC Hitachi Yutaki (Hi Kumo) les capteurs manquants
+  (compresseur, températures d'eau, état, dégivrage…) et les réglages
+  (marche/arrêt PAC, circuits, ECS, chaud/froid, vacances, abaissement éco,
+  consignes d'eau, anti-légionellose). Les ajouts sont repérés par
+  « Fork local » dans le code.
 - Le service se réveille lui-même toutes les 5 min pour ne pas s'endormir.
 
 ⚠️ Chaque modification de ce dépôt redéploie le service.

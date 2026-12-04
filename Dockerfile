@@ -1,4 +1,6 @@
-FROM ghcr.io/home-assistant/home-assistant:stable
+# Version figée : le fork custom_components/overkiz est basé sur 2026.12.0.
+# Pour monter de version, mettre à jour le fork en même temps.
+FROM ghcr.io/home-assistant/home-assistant:2026.12.0
 
 # Relais nginx devant Home Assistant : Render ajoute des en-têtes X-Forwarded-*
 # que Home Assistant 2026.11+ refuse (erreur 400) tant que les réglages de proxy
@@ -18,6 +20,10 @@ RUN chmod +x /etc/services.d/nginx/run /usr/local/bin/ha-backup.sh \
     /etc/services.d/keeper/run
 
 COPY config/configuration.yaml /config/configuration.yaml
+
+# Intégrations personnalisées (fork Overkiz pour la PAC Hitachi). Copiées dans
+# /config au démarrage, après la restauration, pour que l'image ait le dernier mot.
+COPY custom_components /opt/custom_components
 
 # Render envoie le trafic sur ce port (variable PORT=10000)
 EXPOSE 10000

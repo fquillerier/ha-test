@@ -119,6 +119,20 @@ SELECT_DESCRIPTIONS: list[OverkizSelectDescription] = [
     ),
 ]
 
+# --- Fork local : PAC Hitachi Yutaki (Hi Kumo, modbus) -----------------------
+SELECT_DESCRIPTIONS += [
+    OverkizSelectDescription(
+        key="modbus:ControlUnitModeState",
+        name="Mode chaud/froid",
+        icon="mdi:sun-snowflake-variant",
+        options=["heat", "cool"],
+        select_option=lambda option, execute_command: execute_command(
+            "setControlUnitMode", option
+        ),
+        entity_category=EntityCategory.CONFIG,
+    ),
+]
+
 SUPPORTED_STATES = {description.key: description for description in SELECT_DESCRIPTIONS}
 
 
