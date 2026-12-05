@@ -616,6 +616,17 @@ HITACHI_YUTAKI_SENSOR_DESCRIPTIONS: list[OverkizSensorDescription] = [
             "swp-off",
         ],
     ),
+    *(
+        OverkizSensorDescription(
+            key=f"modbus:ControlHeatingOTCZone{n}State",
+            name="Loi d'eau",
+            icon="mdi:chart-line",
+            device_class=SensorDeviceClass.ENUM,
+            options=["fix", "gradient", "no", "points"],
+            entity_category=EntityCategory.DIAGNOSTIC,
+        )
+        for n in (1, 2)
+    ),
     OverkizSensorDescription(
         key="modbus:WaterPumpSpeedState",
         name="Vitesse pompe",

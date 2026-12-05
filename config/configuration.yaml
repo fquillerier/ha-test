@@ -7,6 +7,10 @@ homeassistant:
   unit_system: metric
 
 frontend:
+  # Charge pac-panel.js partout : rend la carte custom:pac-carte disponible
+  # dans tous les tableaux de bord (sans passer par les « Ressources »).
+  extra_module_url:
+    - /local/pac-panel.js?v=2
 config:
 backup:
 mobile_app:
@@ -40,5 +44,5 @@ panel_custom:
     sidebar_title: Chauffage
     sidebar_icon: mdi:heat-pump
     url_path: chauffage
-    module_url: /local/pac-panel.js?v=1
+    module_url: /local/pac-panel.js?v=2
     require_admin: true

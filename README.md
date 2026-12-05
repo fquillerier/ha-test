@@ -15,7 +15,9 @@ Essai de Home Assistant (conteneur officiel) sur l'offre gratuite Render.
   « Fork local » dans le code.
 - `www/pac-panel.js` : panneau « Chauffage » (menu de gauche), reprise de la
   page Accueil de l'app Chauffage sur les entités du fork. Réservé aux
-  administrateurs (il lit le registre des entités).
+  administrateurs (il lit le registre des entités). Le même fichier fournit la
+  carte `custom:pac-carte`, utilisée dans le tableau de bord « Chauffage 2 »
+  (créé une fois au démarrage par `scripts/seed-dashboard.py`).
 - Le service se réveille lui-même toutes les 5 min pour ne pas s'endormir.
 
 ⚠️ Chaque modification de ce dépôt redéploie le service.

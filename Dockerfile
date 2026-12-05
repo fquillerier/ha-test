@@ -26,6 +26,7 @@ COPY config/configuration.yaml /config/configuration.yaml
 COPY custom_components /opt/custom_components
 # Fichiers servis sous /local (panneau « Chauffage »)
 COPY www /opt/www
+COPY scripts/seed-dashboard.py /usr/local/bin/seed-dashboard.py
 
 # Render envoie le trafic sur ce port (variable PORT=10000)
 EXPOSE 10000

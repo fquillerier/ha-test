@@ -15,6 +15,9 @@ if [ -d /opt/www ]; then
   mkdir -p /config/www && cp -r /opt/www/. /config/www/ && echo "[custom] www installé"
 fi
 
+# Tableau de bord « Chauffage 2 » (créé une seule fois)
+python3 /usr/local/bin/seed-dashboard.py || true
+
 # Réinitialisation du mot de passe Home Assistant (variable HA_RESET_PASSWORD,
 # et HA_RESET_USER s'il y a plusieurs comptes). À retirer une fois connecté.
 if [ -n "${HA_RESET_PASSWORD:-}" ] && [ -s /config/.storage/auth_provider.homeassistant ]; then
