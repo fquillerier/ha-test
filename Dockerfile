@@ -12,6 +12,7 @@ COPY proxy/run /etc/services.d/nginx/run
 
 # Sauvegarde / restauration automatique de la configuration
 COPY scripts/ha-backup.sh /usr/local/bin/ha-backup.sh
+COPY scripts/ha-layout.py /usr/local/bin/ha-layout.py
 COPY scripts/cont-init-restore /etc/cont-init.d/10-ha-restore
 COPY scripts/cont-finish-save /etc/cont-finish.d/10-ha-save
 COPY scripts/keeper-run /etc/services.d/keeper/run

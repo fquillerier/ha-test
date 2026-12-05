@@ -33,3 +33,13 @@ if [ -n "${HA_RESET_PASSWORD:-}" ] && [ -s /config/.storage/auth_provider.homeas
     echo "[ha-reset] plusieurs comptes : indiquer le compte dans HA_RESET_USER"
   fi
 fi
+
+# Organisation des maisons (étages, pièces, étiquettes, zone), appliquée une seule fois
+# quand HA_APPLY_LAYOUT=1. Le repère est sauvegardé avec la configuration.
+if [ "${HA_APPLY_LAYOUT:-}" = "1" ] && [ -s /config/.storage/onboarding ] && [ ! -e /config/.storage/.layout_v1 ]; then
+  if python3 /usr/local/bin/ha-layout.py /config; then
+    touch /config/.storage/.layout_v1
+  else
+    echo "[ha-layout] échec, Home Assistant démarre sans changement"
+  fi
+fi
