@@ -13,11 +13,12 @@ Essai de Home Assistant (conteneur officiel) sur l'offre gratuite Render.
   (marche/arrêt PAC, circuits, ECS, chaud/froid, vacances, abaissement éco,
   consignes d'eau, anti-légionellose). Les ajouts sont repérés par
   « Fork local » dans le code.
-- `www/pac-panel.js` : panneau « Chauffage » (menu de gauche), reprise de la
-  page Accueil de l'app Chauffage sur les entités du fork. Réservé aux
-  administrateurs (il lit le registre des entités). Le même fichier fournit la
-  carte `custom:pac-carte`, utilisée dans le tableau de bord « Chauffage 2 »
-  (créé une fois au démarrage par `scripts/seed-dashboard.py`).
+- `www/pac-panel.js` : carte `custom:pac-carte` (reprise de la page Accueil de
+  l'app Chauffage sur les entités du fork), chargée partout via
+  `frontend.extra_module_url`. Utilisée dans le tableau de bord
+  « Yutaki S Combi 4 HP » (ex « Chauffage 2 », créé une fois au démarrage par
+  `scripts/seed-dashboard.py`, qui le renomme aussi). L'ancien panneau
+  « Chauffage » du menu a été retiré.
 - Le service se réveille lui-même toutes les 5 min pour ne pas s'endormir.
 
 ⚠️ Chaque modification de ce dépôt redéploie le service.

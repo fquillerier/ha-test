@@ -10,12 +10,12 @@ if [ -d /opt/custom_components ]; then
   done
 fi
 
-# Fichiers web fournis par l'image (panneau « Chauffage »)
+# Fichiers web fournis par l'image (carte pac-carte)
 if [ -d /opt/www ]; then
   mkdir -p /config/www && cp -r /opt/www/. /config/www/ && echo "[custom] www installé"
 fi
 
-# Tableau de bord « Chauffage 2 » (créé une seule fois)
+# Tableau de bord de la PAC (créé une seule fois, ancien « Chauffage 2 » renommé)
 python3 /usr/local/bin/seed-dashboard.py || true
 
 # Réinitialisation du mot de passe Home Assistant (variable HA_RESET_PASSWORD,

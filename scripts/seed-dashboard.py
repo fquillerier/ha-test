@@ -1,4 +1,7 @@
-"""Crée une seule fois le tableau de bord « Chauffage 2 » (carte personnalisée pac-carte).
+"""Crée une seule fois le tableau de bord de la PAC (carte personnalisée pac-carte).
+
+Ancien nom « Chauffage 2 » : renommé au démarrage en NOM, si le titre n'a pas
+été changé entre-temps (seuls les titres sont touchés).
 
 Lancé au démarrage du conteneur, avant Home Assistant. Ne touche à rien si le
 tableau de bord existe déjà ou s'il a déjà été créé une fois (fichier témoin),
@@ -13,6 +16,8 @@ STORAGE = os.path.join(CONFIG, ".storage")
 TEMOIN = os.path.join(CONFIG, ".chauffage2_cree")
 URL = "chauffage-2"
 ID = "chauffage_2"
+NOM = "Yutaki S Combi 4 HP"
+ANCIEN = "Chauffage 2"
 
 
 def lire(chemin, defaut):
@@ -30,7 +35,33 @@ def ecrire(chemin, donnees):
     os.replace(tmp, chemin)
 
 
+def renommer():
+    """Renomme « Chauffage 2 » en NOM (tableau de bord et titre de la carte)."""
+    chemin = os.path.join(STORAGE, "lovelace_dashboards")
+    tableaux = lire(chemin, None)
+    if not tableaux:
+        return
+    change = False
+    for i in tableaux.get("data", {}).get("items", []):
+        if (i.get("url_path") == URL or i.get("id") == ID) and i.get("title") == ANCIEN:
+            i["title"] = NOM
+            change = True
+    if change:
+        ecrire(chemin, tableaux)
+    vue_chemin = os.path.join(STORAGE, f"lovelace.{ID}")
+    vue = lire(vue_chemin, None)
+    if vue:
+        texte = json.dumps(vue, ensure_ascii=False)
+        nouveau = texte.replace('"titre": "Chauffage 2"', f'"titre": "{NOM}"')
+        if nouveau != texte:
+            ecrire(vue_chemin, json.loads(nouveau))
+            change = True
+    if change:
+        print(f"[chauffage-2] renommé en « {NOM} »")
+
+
 def main():
+    renommer()
     if os.path.exists(TEMOIN):
         return
     if not os.path.exists(os.path.join(STORAGE, "onboarding")):
@@ -44,7 +75,7 @@ def main():
         open(TEMOIN, "w").close()
         return
     items.append({
-        "id": ID, "url_path": URL, "title": "Chauffage 2", "icon": "mdi:heat-pump-outline",
+        "id": ID, "url_path": URL, "title": NOM, "icon": "mdi:heat-pump-outline",
         "mode": "storage", "require_admin": False, "show_in_sidebar": True,
     })
     vue = {
@@ -52,7 +83,7 @@ def main():
         "data": {"config": {"views": [{
             "title": "Chauffage", "path": "chauffage", "type": "sections", "max_columns": 2,
             "sections": [
-                {"type": "grid", "cards": [{"type": "custom:pac-carte", "titre": "Chauffage 2"}]},
+                {"type": "grid", "cards": [{"type": "custom:pac-carte", "titre": NOM}]},
                 {"type": "grid", "cards": [{"type": "markdown", "content": (
                     "## Tableau de bord modifiable\n"
                     "Ici, la PAC est une **carte** parmi d'autres.\n\n"

@@ -35,14 +35,3 @@ script:
     icon: mdi:cloud-upload
     sequence:
       - action: shell_command.sauvegarder_config
-
-# Panneau « Chauffage » : page d'accueil de l'app Chauffage, sur les entités
-# du fork Overkiz (fichier www/pac-panel.js du dépôt). Changer ?v= à chaque
-# modification du fichier pour éviter le cache du navigateur.
-panel_custom:
-  - name: pac-panel
-    sidebar_title: Chauffage
-    sidebar_icon: mdi:heat-pump
-    url_path: chauffage
-    module_url: /local/pac-panel.js?v=2
-    require_admin: true
