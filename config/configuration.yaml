@@ -13,6 +13,7 @@ frontend:
   # dans tous les tableaux de bord (sans passer par les « Ressources »).
   extra_module_url:
     - /local/pac-panel.js?v=2
+    - /local/radiateurs-carte.js?v=1
 config:
 backup:
 mobile_app:

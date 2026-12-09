@@ -213,39 +213,13 @@ def main():
     ecrire(PACKAGE, "\n".join(y))
     log(f"paquet écrit : {len(trouves)} radiateur(s)")
 
-    # 3. Tableau de bord
-    resume = {"type": "grid", "column_span": 2, "cards": [
-        {"type": "heading", "heading": "Aujourd'hui", "icon": "mdi:radiator"},
-        {"type": "tile", "entity": "sensor.radiateurs_meschers_allumes", "name": "Allumés", "color": "orange"},
-        {"type": "tile", "entity": "sensor.radiateurs_meschers_puissance", "name": "Puissance actuelle", "color": "orange"},
-        {"type": "tile", "entity": "sensor.radiateurs_meschers_conso_du_jour", "name": "Énergie du jour", "color": "amber"},
-        {"type": "tile", "entity": "sensor.radiateurs_meschers_cout_du_jour", "name": "Coût du jour", "color": "amber"},
-        {"type": "tile", "entity": "input_number.prix_kwh", "name": "Prix du kWh", "color": "grey"},
-    ]}
-    sections = [resume]
-    for r in trouves:
-        sections.append({"type": "grid", "cards": [
-            {"type": "heading", "heading": r["nom"], "icon": "mdi:radiator",
-             "badges": [{"type": "entity", "entity": r["etat"], "show_state": True, "show_icon": True}]},
-            {"type": "tile", "entity": r["switch"], "name": "Prise", "color": "orange",
-             "icon": "mdi:power-socket-fr", "icon_tap_action": {"action": "toggle"},
-             "grid_options": {"columns": 12}},
-            {"type": "tile", "entity": r["w"], "name": f"Puissance (max {r['pmax']} W)", "color": "orange"},
-            {"type": "tile", "entity": r["jour"], "name": "Aujourd'hui", "color": "amber"},
-            {"type": "tile", "entity": r["cout"], "name": "Coût du jour", "color": "amber",
-             "grid_options": {"columns": 12}},
-        ]})
-    sections.append({"type": "grid", "column_span": 3, "cards": [
-        {"type": "heading", "heading": "Coût par jour · 7 derniers jours", "icon": "mdi:chart-bar"},
-        {"type": "statistics-graph", "chart_type": "bar", "period": "day", "days_to_show": 7,
-         "stat_types": ["change"], "entities": [f"sensor.radiateur_{r['s']}_cout_cumule" for r in trouves],
-         "grid_options": {"columns": "full", "rows": 6}},
-        {"type": "heading", "heading": "Marche des radiateurs · 24 h", "heading_style": "subtitle"},
-        {"type": "history-graph", "hours_to_show": 24, "entities": [r["etat"] for r in trouves],
-         "grid_options": {"columns": "full", "rows": 4}},
-    ]})
-    vue = {"type": "sections", "title": "Radiateurs", "path": "radiateurs", "icon": "mdi:radiator",
-           "max_columns": 3, "sections": sections}
+    # 3. Tableau de bord : une vue pleine page avec la carte personnalisée
+    #    (www/radiateurs-carte.js, chargée par configuration.yaml)
+    carte = {"type": "custom:radiateurs-carte", "titre": "Radiateurs", "prix": "input_number.prix_kwh",
+             "radiateurs": [{"nom": r["nom"], "max": r["pmax"], "prise": r["switch"], "puissance": r["w"],
+                             "jour": r["jour"], "cumul_energie": r["cumul"]} for r in trouves]}
+    vue = {"type": "panel", "title": "Radiateurs", "path": "radiateurs", "icon": "mdi:radiator",
+           "cards": [carte]}
     ecrire_json(f"lovelace.{DASH_ID}", {"version": 1, "minor_version": 1, "key": f"lovelace.{DASH_ID}",
                                          "data": {"config": {"title": DASH_TITRE, "views": [vue]}}})
     tableaux = lire("lovelace_dashboards", {"version": 1, "minor_version": 1, "key": "lovelace_dashboards", "data": {"items": []}})
