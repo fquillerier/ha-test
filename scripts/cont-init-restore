@@ -44,6 +44,11 @@ if [ "${HA_APPLY_LAYOUT:-}" = "1" ] && [ -s /config/.storage/onboarding ] && [ !
   fi
 fi
 
+# Radiateurs de Meschers (prises Tuya) : renommage et pièces, paquet de capteurs
+# (énergie, coût, état) et tableau de bord, régénérés à chaque démarrage.
+mkdir -p /config/packages
+python3 /usr/local/bin/gen-radiateurs.py || echo "[radiateurs] échec, tableau de bord inchangé"
+
 # Tableau de bord « Températures » (capteurs Tuya par maison et par niveau),
 # régénéré à chaque démarrage à partir des pièces et étages.
 python3 /usr/local/bin/gen-temperatures.py || echo "[temperatures] échec, tableau de bord inchangé"

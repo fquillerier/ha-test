@@ -5,6 +5,8 @@ homeassistant:
   time_zone: Europe/Paris
   country: FR
   unit_system: metric
+  # Paquets générés au démarrage (radiateurs de Meschers…)
+  packages: !include_dir_named packages
 
 frontend:
   # Charge pac-panel.js partout : rend la carte custom:pac-carte disponible
