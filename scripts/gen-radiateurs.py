@@ -72,12 +72,18 @@ def q(texte):
     return json.dumps(texte, ensure_ascii=False)
 
 
+def entree(d):
+    """Entrée de configuration d'un appareil (champ renommé selon les versions)."""
+    return d.get("config_entry_id") or (d.get("config_entries") or [None])[0]
+
+
 def main():
     if not os.path.exists(os.path.join(STORAGE, "onboarding")):
         return
     reg_dev = lire("core.device_registry") or {}
     reg_ent = lire("core.entity_registry") or {}
-    devices = reg_dev.get("data", {}).get("devices", [])
+    # Depuis 2026.9, les appareils rattachés à un autre sont dans child_devices
+    devices = reg_dev.get("data", {}).get("devices", []) + reg_dev.get("data", {}).get("child_devices", [])
     entities = reg_ent.get("data", {}).get("entities", [])
     areas = {a["name"]: a["id"] for a in (lire("core.area_registry") or {}).get("data", {}).get("areas", [])}
     labels = {l["name"]: l["label_id"] for l in (lire("core.label_registry") or {}).get("data", {}).get("labels", [])}
@@ -89,9 +95,10 @@ def main():
     trouves = []
     modif = False
     for nom, piece, pmax, alias in RADIATEURS:
-        dev = next((d for d in devices
-                    if set(d.get("config_entries", [])) & tuya_entries
-                    and (norm(d.get("name_by_user")) in alias or norm(d.get("name")) in alias)), None)
+        cands = [d for d in devices if not d.get("disabled_by")
+                 and (norm(d.get("name_by_user")) in alias or norm(d.get("name")) in alias)]
+        cands.sort(key=lambda d: entree(d) not in tuya_entries)
+        dev = cands[0] if cands else None
         if dev is None:
             log(f"prise introuvable : {nom}")
             continue
@@ -125,6 +132,12 @@ def main():
     if modif:
         ecrire_json("core.device_registry", reg_dev)
 
+    if len(trouves) < len(RADIATEURS):
+        log(f"{len(devices)} appareils, intégrations Tuya : {len(tuya_entries)}")
+        for d in devices:
+            if "radiat" in norm(d.get("name_by_user")) + norm(d.get("name")):
+                log(f"candidat : name={d.get('name')!r} name_by_user={d.get('name_by_user')!r} "
+                    f"entrée={entree(d)} désactivé={d.get('disabled_by')}")
     if not trouves:
         log("aucune prise-radiateur trouvée, rien à faire")
         return
