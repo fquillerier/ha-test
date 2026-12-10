@@ -15,6 +15,9 @@ if [ -d /opt/www ]; then
   mkdir -p /config/www && cp -r /opt/www/. /config/www/ && echo "[custom] www installé"
 fi
 
+# Intégration MQTT reliée au broker interne (simulateur du spa), ajoutée une seule fois
+python3 /usr/local/bin/seed-mqtt.py || true
+
 # Tableau de bord de la PAC (créé une seule fois, ancien « Chauffage 2 » renommé)
 python3 /usr/local/bin/seed-dashboard.py || true
 

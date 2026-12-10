@@ -6,7 +6,7 @@ FROM ghcr.io/home-assistant/home-assistant:2026.12.0
 # que Home Assistant 2026.11+ refuse (erreur 400) tant que les réglages de proxy
 # ne sont pas confirmés dans l'interface. nginx les retire avant de transmettre.
 # Client Postgres pour sauvegarder la configuration dans la base Render.
-RUN apk add --no-cache nginx postgresql-client tar coreutils curl
+RUN apk add --no-cache nginx postgresql-client tar coreutils curl mosquitto
 COPY proxy/nginx.conf /etc/nginx/ha-proxy.conf
 COPY proxy/run /etc/services.d/nginx/run
 
@@ -30,6 +30,14 @@ COPY custom_components /opt/custom_components
 # Fichiers servis sous /local (panneau « Chauffage »)
 COPY www /opt/www
 COPY scripts/seed-dashboard.py /usr/local/bin/seed-dashboard.py
+
+# Spa : broker MQTT interne (127.0.0.1 uniquement) et simulateur du module, pour la carte spa-carte
+COPY mqtt/mosquitto.conf /etc/mosquitto/ha-test.conf
+COPY mqtt/mosquitto-run /etc/services.d/mosquitto/run
+COPY mqtt/spa-sim-run /etc/services.d/spa-sim/run
+COPY scripts/spa-sim.py /usr/local/bin/spa-sim.py
+COPY scripts/seed-mqtt.py /usr/local/bin/seed-mqtt.py
+RUN chmod +x /etc/services.d/mosquitto/run /etc/services.d/spa-sim/run
 
 # Render envoie le trafic sur ce port (variable PORT=10000)
 EXPOSE 10000

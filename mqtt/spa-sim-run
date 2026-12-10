@@ -1,0 +1,3 @@
+#!/usr/bin/with-contenv sh
+# Simulateur du module spa (SIM_SPEED : accélération du temps de l'eau, 1 = réel)
+exec python3 -u /usr/local/bin/spa-sim.py

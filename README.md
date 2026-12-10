@@ -19,6 +19,12 @@ Essai de Home Assistant (conteneur officiel) sur l'offre gratuite Render.
   « Yutaki S Combi 4 HP » (ex « Chauffage 2 », créé une fois au démarrage par
   `scripts/seed-dashboard.py`, qui le renomme aussi). L'ancien panneau
   « Chauffage » du menu a été retiré.
+- **Spa** : `mqtt/` broker Mosquitto interne (127.0.0.1 seulement, invisible
+  depuis Internet) et `scripts/spa-sim.py`, simulateur du module spa
+  (firmware 4.1.0) qui publie les mêmes entités Home Assistant (`sensor.spa_…`,
+  `select.spa_mode`…) et répond aux mêmes commandes. L'intégration MQTT reliée
+  à ce broker est ajoutée une fois au démarrage (`scripts/seed-mqtt.py`).
+  `SIM_SPEED` (variable Render) accélère le temps de l'eau.
 - Le service se réveille lui-même toutes les 5 min pour ne pas s'endormir.
 
 ⚠️ Chaque modification de ce dépôt redéploie le service.
