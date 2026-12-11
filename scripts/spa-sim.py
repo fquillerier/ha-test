@@ -159,7 +159,7 @@ ENTITIES = [
 
 def discovery(m):
     for comp, uid, obj, name, ex in ENTITIES:
-        cfg = {"name": name, "uniq_id": f"{DEV}_{uid}", "obj_id": obj, "dev": DEVICE, "avty_t": AVTY}
+        cfg = {"name": name, "uniq_id": f"{DEV}_{uid}", "obj_id": obj, "default_entity_id": f"{comp}.{obj}", "dev": DEVICE, "avty_t": AVTY}
         if not ex.get("nostate"):
             cfg["stat_t"] = f"{PFX}/{uid}/stat_t"
         if ex.get("cmd"):
@@ -170,8 +170,8 @@ def discovery(m):
             if k in ex:
                 cfg[k] = ex[k]
         m.publish(f"homeassistant/{comp}/{DEV}/{uid}/config", cfg, retain=True)
-    m.publish(f"homeassistant/climate/{DEV}/hvac/config", {
-        "name": "Spa", "uniq_id": f"{DEV}_hvac", "obj_id": "spa_thermostat", "dev": DEVICE, "avty_t": AVTY,
+    m.publish(f"homeassistant/climate/{DEV}/temp/config", {
+        "name": "Spa", "uniq_id": f"{DEV}_temp", "obj_id": "spa_thermostat", "default_entity_id": "climate.spa_thermostat", "dev": DEVICE, "avty_t": AVTY,
         "curr_temp_t": f"{PFX}/hvac/curr_temp_t", "temp_cmd_t": f"{PFX}/hvac/temp_cmd_t",
         "temp_stat_t": f"{PFX}/hvac/temp_stat_t", "mode_stat_t": f"{PFX}/hvac/mode_stat_t",
         "modes": ["auto", "heat", "off"], "min_temp": 26, "max_temp": 40, "temp_step": 0.5, "temp_unit": "C"}, retain=True)

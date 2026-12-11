@@ -17,6 +17,8 @@ fi
 
 # Intégration MQTT reliée au broker interne (simulateur du spa), ajoutée une seule fois
 python3 /usr/local/bin/seed-mqtt.py || true
+# Tableau de bord « Spa » (créé une seule fois)
+python3 /usr/local/bin/seed-spa.py || true
 
 # Tableau de bord de la PAC (créé une seule fois, ancien « Chauffage 2 » renommé)
 python3 /usr/local/bin/seed-dashboard.py || true
@@ -50,6 +52,7 @@ fi
 # Radiateurs de Meschers (prises Tuya) : renommage et pièces, paquet de capteurs
 # (énergie, coût, état) et tableau de bord, régénérés à chaque démarrage.
 mkdir -p /config/packages
+cp /opt/packages/spa.yaml /config/packages/spa.yaml && echo "[spa] paquet installé"
 python3 /usr/local/bin/gen-radiateurs.py || echo "[radiateurs] échec, tableau de bord inchangé"
 
 # Tableau de bord « Températures » (capteurs Tuya par maison et par niveau),

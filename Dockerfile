@@ -37,6 +37,8 @@ COPY mqtt/mosquitto-run /etc/services.d/mosquitto/run
 COPY mqtt/spa-sim-run /etc/services.d/spa-sim/run
 COPY scripts/spa-sim.py /usr/local/bin/spa-sim.py
 COPY scripts/seed-mqtt.py /usr/local/bin/seed-mqtt.py
+COPY scripts/seed-spa.py /usr/local/bin/seed-spa.py
+COPY packages/spa.yaml /opt/packages/spa.yaml
 RUN chmod +x /etc/services.d/mosquitto/run /etc/services.d/spa-sim/run
 
 # Render envoie le trafic sur ce port (variable PORT=10000)

@@ -25,6 +25,10 @@ Essai de Home Assistant (conteneur officiel) sur l'offre gratuite Render.
   `select.spa_mode`…) et répond aux mêmes commandes. L'intégration MQTT reliée
   à ce broker est ajoutée une fois au démarrage (`scripts/seed-mqtt.py`).
   `SIM_SPEED` (variable Render) accélère le temps de l'eau.
+- `www/spa-carte.js` : carte `custom:spa-carte` (reprise de l'accueil de l'app du
+  module), dans le tableau de bord « Spa » créé une fois par `scripts/seed-spa.py`
+  (vues Spa, Historique, Réglages). `packages/spa.yaml` : dernière version sur
+  GitHub et script « Installer la mise à jour du spa ».
 - Le service se réveille lui-même toutes les 5 min pour ne pas s'endormir.
 
 ⚠️ Chaque modification de ce dépôt redéploie le service.

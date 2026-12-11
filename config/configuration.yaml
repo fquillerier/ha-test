@@ -14,6 +14,7 @@ frontend:
   extra_module_url:
     - /local/pac-panel.js?v=2
     - /local/radiateurs-carte.js?v=1
+    - /local/spa-carte.js?v=1
 config:
 backup:
 mobile_app:
