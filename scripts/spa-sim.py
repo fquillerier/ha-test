@@ -30,7 +30,7 @@ CMD_TOPIC = f"{PFX}/spa_cmd"
 AVTY = f"{PFX}/avty_t"
 SPEED = float(os.environ.get("SIM_SPEED", "1"))
 TZ = ZoneInfo("Europe/Paris")
-FW = "4.1.1-sim"
+FW = "4.2.0-sim"
 
 
 def log(*a):

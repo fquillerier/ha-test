@@ -14,6 +14,8 @@ rest:
         json_attributes:
           - sha256
           - url
+          - sha256_light
+          - url_light
 
 template:
   - binary_sensor:
@@ -31,10 +33,12 @@ script:
     alias: Installer la mise à jour du spa
     icon: mdi:download
     sequence:
+      # le fichier qui correspond à la version présente sur le module : complète ou de secours (light)
       - variables:
+          light: "{{ state_attr('sensor.spa_module', 'variant') == 'light' }}"
           ver: "{{ states('sensor.spa_derniere_version') }}"
-          sha: "{{ state_attr('sensor.spa_derniere_version', 'sha256') }}"
-          url: "{{ state_attr('sensor.spa_derniere_version', 'url') }}"
+          sha: "{{ state_attr('sensor.spa_derniere_version', 'sha256_light' if light else 'sha256') }}"
+          url: "{{ state_attr('sensor.spa_derniere_version', 'url_light' if light else 'url') }}"
       - action: mqtt.publish
         data:
           topic: "{{ state_attr('sensor.spa_bain', 'cmd_topic') }}"
