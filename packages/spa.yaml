@@ -1,21 +1,19 @@
 # Spa (module jacuzzi-balboa ≥ 4.1.0, ou simulateur) : mise à jour du module depuis Home Assistant.
-# Home Assistant lit la dernière version sur GitHub (certificat vérifié) et envoie au module
+# Home Assistant lit la dernière version sur GitHub (version.json, certificat vérifié) et envoie au module
 # l'adresse du fichier et son empreinte SHA-256 ; le module refait les mêmes contrôles que sa page.
 rest:
-  - resource: https://api.github.com/repos/fquillerier/jacuzzi-balboa/releases/latest
-    headers:
-      User-Agent: ha-test
-      Accept: application/vnd.github+json
+  # Fichier publié avec chaque version (pas l'API GitHub : limite de 60 requêtes par heure et par adresse,
+  # partagée entre tous les services Render)
+  - resource: https://github.com/fquillerier/jacuzzi-balboa/releases/latest/download/version.json
     scan_interval: 21600
     sensor:
       - name: Spa dernière version
         unique_id: spa_derniere_version
         icon: mdi:github
-        value_template: "{{ value_json.tag_name | replace('v', '') }}"
+        value_template: "{{ value_json.version }}"
         json_attributes:
-          - body
-          - html_url
-          - published_at
+          - sha256
+          - url
 
 template:
   - binary_sensor:
@@ -35,10 +33,10 @@ script:
     sequence:
       - variables:
           ver: "{{ states('sensor.spa_derniere_version') }}"
-          sha: "{{ state_attr('sensor.spa_derniere_version', 'body') | regex_findall_index('sha256:\\s*([0-9a-f]{64})') }}"
+          sha: "{{ state_attr('sensor.spa_derniere_version', 'sha256') }}"
+          url: "{{ state_attr('sensor.spa_derniere_version', 'url') }}"
       - action: mqtt.publish
         data:
           topic: "{{ state_attr('sensor.spa_bain', 'cmd_topic') }}"
           payload: >-
-            {"cmd":"ota","ver":"{{ ver }}","sha":"{{ sha }}",
-            "url":"https://github.com/fquillerier/jacuzzi-balboa/releases/download/v{{ ver }}/jacuzzi-update.bin"}
+            {"cmd":"ota","ver":"{{ ver }}","sha":"{{ sha }}","url":"{{ url }}"}
