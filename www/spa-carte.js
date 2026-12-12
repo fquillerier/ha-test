@@ -3,8 +3,9 @@
 // (température, prochain bain, Prêt pour…, J'ai fini, réglage du spa, équipements).
 //
 // Les entités sont retrouvées par leur identifiant unique MQTT (<appareil>_temp, <appareil>_bath…),
-// comme la carte PAC : renommer une entité dans Home Assistant ne casse rien. À défaut (compte non
-// administrateur), les identifiants par défaut sensor.spa_… sont utilisés.
+// comme la carte PAC : renommer une entité dans Home Assistant ne casse rien. Pour un compte simple (famille),
+// qui n'a pas accès à ce registre, la carte part de l'appareil du spa et reconnaît chaque entité à son type,
+// sa classe, ses attributs ou son icône ; en dernier recours, les identifiants par défaut sensor.spa_….
 //
 // Options (toutes facultatives) :
 //   equipements: [pump1, pump2, aux, light]   tuiles affichées, dans l'ordre
@@ -169,6 +170,8 @@ class SpaCarte extends HTMLElement {
   // ---------------------------------------------------------------- entités
   async _trouver() {
     const ids = { ...PAR_DEFAUT };
+    let trouve = false;
+    // 1. administrateur : registre des entités, par identifiant unique MQTT
     try {
       const liste = await this._hass.callWS({ type: "config/entity_registry/list" });
       const par = {};   // préfixe d'appareil -> { clé: entity_id }
@@ -185,10 +188,56 @@ class SpaCarte extends HTMLElement {
       }
       const voulu = this._config.appareil;
       const pre = voulu && par[voulu] ? voulu : Object.keys(par).find((p) => par[p].bath && par[p].temp);
-      if (pre) Object.assign(ids, par[pre]);
-    } catch (e) { /* compte non administrateur : identifiants par défaut */ }
+      if (pre) { Object.assign(ids, par[pre]); trouve = true; }
+    } catch (e) { /* compte simple (famille) : le registre complet est réservé aux administrateurs */ }
+    // 2. compte simple : l'appareil du spa (celui du capteur « Bain programmé », seul à porter cmd_topic),
+    //    puis chaque entité reconnue à son type, sa classe, ses attributs ou son icône
+    if (!trouve) Object.assign(ids, this._parAppareil());
     this._ids = ids;
     this._rendre();
+  }
+  _parAppareil() {
+    const h = this._hass, reg = h.entities || {}, out = {};
+    const bain = Object.values(h.states).find((s) => s.entity_id.startsWith("sensor.") && s.attributes && s.attributes.cmd_topic);
+    if (!bain) return out;
+    const dev = reg[bain.entity_id] && reg[bain.entity_id].device_id;
+    if (!dev) return { bath: bain.entity_id };
+    const ents = Object.values(reg).filter((e) => e.device_id === dev && h.states[e.entity_id]).map((e) => h.states[e.entity_id]);
+    const a = (s, k) => (s.attributes || {})[k];
+    const nom = (s) => String(a(s, "friendly_name") || "").toLowerCase();
+    const opt = (s) => (a(s, "options") || []).join(";");
+    const regles = {
+      bath: (s) => s.entity_id === bain.entity_id,
+      status: (s, d) => d === "sensor" && a(s, "code") !== undefined && a(s, "standby") !== undefined,
+      filtc: (s, d) => d === "sensor" && a(s, "f1_start") !== undefined,
+      module: (s, d) => d === "sensor" && a(s, "variant") !== undefined,
+      result: (s, d) => d === "sensor" && (a(s, "icon") === "mdi:console" || (a(s, "cmd") !== undefined && a(s, "ok") !== undefined)),
+      lastRead: (s, d) => d === "sensor" && a(s, "device_class") === "timestamp",
+      ttt: (s, d) => d === "sensor" && a(s, "device_class") === "duration",
+      display: (s, d) => d === "sensor" && a(s, "icon") === "mdi:message-alert-outline",
+      target: (s, d) => d === "sensor" && a(s, "device_class") === "temperature" && nom(s).includes("consigne"),
+      temp: (s, d) => d === "sensor" && a(s, "device_class") === "temperature" && !nom(s).includes("consigne"),
+      heater: (s, d) => d === "binary_sensor" && a(s, "device_class") === "heat",
+      filtration: (s, d) => d === "binary_sensor" && a(s, "device_class") === "running" && nom(s).includes("filtr"),
+      ozone: (s, d) => d === "binary_sensor" && a(s, "device_class") === "running" && !nom(s).includes("filtr"),
+      tempRead: (s, d) => d === "binary_sensor" && a(s, "icon") === "mdi:thermometer-check",
+      busy: (s, d) => d === "binary_sensor" && a(s, "icon") === "mdi:timer-sand",
+      mode: (s, d) => d === "select" && opt(s).includes("Veille"),
+      aux: (s, d) => d === "select" && !opt(s).includes("Veille") && a(s, "icon") === "mdi:weather-windy",
+      pump1: (s, d) => d === "select" && !opt(s).includes("Veille") && a(s, "icon") !== "mdi:weather-windy" && /1/.test(nom(s)),
+      pump2: (s, d) => d === "select" && !opt(s).includes("Veille") && a(s, "icon") !== "mdi:weather-windy" && /2/.test(nom(s)),
+      light: (s, d) => d === "switch",
+      sleepT: (s, d) => d === "number",
+      finish: (s, d) => d === "button" && a(s, "icon") === "mdi:weather-night",
+      flip: (s, d) => d === "button" && a(s, "icon") === "mdi:swap-vertical",
+      bathCancel: (s, d) => d === "button" && a(s, "icon") === "mdi:calendar-remove",
+      hvac: (s, d) => d === "climate",
+    };
+    for (const [k, f] of Object.entries(regles)) {
+      const s = ents.find((x) => f(x, x.entity_id.split(".")[0]));
+      if (s) out[k] = s.entity_id;
+    }
+    return out;
   }
   _id(k) { return (this._ids || PAR_DEFAUT)[k]; }
   _st(k) { return this._hass && this._hass.states[this._id(k)]; }
